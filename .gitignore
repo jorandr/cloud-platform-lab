@@ -1,0 +1,23 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Variables con valores reales (los *.tfvars.example sí se suben)
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Sistema / editores
+.DS_Store
+.idea/
+.vscode/
+.env
