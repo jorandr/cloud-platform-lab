@@ -8,7 +8,7 @@
 #   backend "s3" {
 #     bucket       = "cloud-platform-lab-tfstate-045878925532"
 #     key          = "00-bootstrap/terraform.tfstate"
-#     region       = "eu-west-1"
+#     region       = "eu-north-1"
 #     encrypt      = true
 #     use_lockfile = true # S3 native locking, see ADR-002
 #   }

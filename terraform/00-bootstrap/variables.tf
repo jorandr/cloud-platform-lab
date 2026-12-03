@@ -1,7 +1,7 @@
 variable "region" {
   description = "Single region for the whole lab (see ADR-001)"
   type        = string
-  default     = "eu-west-1"
+  default     = "eu-north-1"
 }
 
 variable "lab_account_id" {
