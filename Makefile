@@ -1,9 +1,9 @@
-.PHONY: up down
+.PHONY: render logs
 
-# Levanta la capa efímera (ECS Fargate + ALB) al empezar la sesión
-up:
-	@echo "TODO: terraform -chdir=terraform/20-ephemeral apply"
+# Lanza a mano una tarea de render en Fargate (VIDEO = carpeta de tomas en uploads/)
+render:
+	@echo "TODO: aws ecs run-task ... para VIDEO=$(VIDEO)"
 
-# Destruye la capa efímera al acabar la sesión
-down:
-	@echo "TODO: terraform -chdir=terraform/20-ephemeral destroy"
+# Muestra los logs del último render
+logs:
+	@echo "TODO: aws logs tail /ecs/render --since 1h"

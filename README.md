@@ -1,3 +1,3 @@
 # cloud-platform-lab
 
-Migration of an on-prem service (docker-compose + Traefik + Postgres + MinIO) to AWS with Terraform, GitHub OIDC (zero static keys) and an ephemeral layer that is destroyed every night — built to show Platform / Cloud Engineering work end to end for under €1/month.
+Migration of my own video pipeline from my laptop to AWS: Remotion renders run as on-demand ECS Fargate tasks triggered by S3 uploads, delivered through CloudFront and published by n8n — Terraform, GitHub OIDC (zero static keys) and under €1/month.
