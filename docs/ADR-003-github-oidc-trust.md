@@ -13,7 +13,9 @@ GitHub Actions authenticates with OIDC. Each run gets a token signed by GitHub, 
 The role's trust policy pins both claims with `StringEquals`:
 
 - `aud` = `sts.amazonaws.com`
-- `sub` = `repo:jorandr/cloud-platform-lab:ref:refs/heads/main` or `repo:jorandr/cloud-platform-lab:pull_request`
+- `sub` = `repo:jorandr@74513985/cloud-platform-lab@1479511163:ref:refs/heads/main` or `…:pull_request`
+
+The `sub` uses GitHub's immutable-ID format (`owner@owner_id/repo@repo_id`). The first version of this policy used plain names (`repo:jorandr/cloud-platform-lab:…`) and every run failed with `Not authorized to perform sts:AssumeRoleWithWebIdentity`; decoding the token's claims in the workflow showed the real `sub`. The IDs are an improvement, not a nuisance: if the repo were ever deleted or renamed and someone recreated `jorandr/cloud-platform-lab`, the new repo would get a different ID and could not inherit this trust (repojacking).
 
 Permissions are written by hand and only cover what `plan` needs on this layer: read the state bucket's configuration, read/write the state object and its `.tflock` (plan takes the lock), and read the OIDC provider and the role itself.
 
