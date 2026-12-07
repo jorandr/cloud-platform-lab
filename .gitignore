@@ -16,6 +16,21 @@ override.tf.json
 *.tfvars.json
 !*.tfvars.example
 
+# Credenciales y claves (ver docs/PUBLIC-REPO-RULES.md)
+.env.*
+*.pem
+*.key
+*.p12
+
+# Tomas, audio y reels: viven en S3, nunca en git
+*.mp4
+*.mov
+*.m4a
+*.wav
+*.mp3
+uploads/
+renders/
+
 # Sistema / editores
 .DS_Store
 .idea/
