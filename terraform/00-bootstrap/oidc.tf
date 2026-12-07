@@ -1,5 +1,8 @@
 locals {
-  github_repo = "jorandr/cloud-platform-lab"
+  # GitHub's sub claim carries immutable IDs: owner@owner_id/repo@repo_id.
+  # A deleted-and-recreated repo with the same name gets a new ID, so it can't
+  # inherit this trust (repojacking).
+  github_repo = "jorandr@74513985/cloud-platform-lab@1479511163"
 }
 
 # Tells AWS to trust tokens signed by GitHub Actions.
