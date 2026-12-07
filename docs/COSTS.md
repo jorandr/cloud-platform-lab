@@ -17,7 +17,15 @@ aws ce get-cost-and-usage --profile mgmt --region us-east-1 \
 | S3 state bucket (one 13 KB object, versioned) | 00-bootstrap | Storage is fractions of a cent; a few hundred GET/PUT requests from plans and locks | ~0.00 $ |
 | IAM OIDC provider, role, role policy | 00-bootstrap | IAM is free | 0.00 $ |
 | GitHub Actions minutes | CI | Public repo: free | 0.00 $ |
-| **Total** | | | **~0.00 $** (pending confirmation with the command above) |
+| **Total** | | | **0.00 $** |
+
+**Confirmed with Cost Explorer on 2026-12-07** (1–7 Dec, unblended, by account):
+
+| Account | Cost |
+| --- | --- |
+| 045878925532 · jorge-cloud-lab | -0.0000000001 $ (rounding: fractions of a cent of S3 requests, covered by the free plan) |
+| 386105206234 · management | 0 $ |
+| 927216138906 · identity delegated admin | 0 $ |
 
 Nothing in the lab runs by the hour yet: no compute, no load balancer, no NAT gateway, no public IPv4. Costs start in week 2, when Fargate renders arrive (expected ~0.35 €/month at 10 renders of ~10 min).
 
