@@ -1,7 +1,7 @@
 name: terraform-plan
 
 # Runs on every PR that touches Terraform or this workflow.
-# The PR's own sub claim (repo:jorandr/cloud-platform-lab:pull_request)
+# The PR's own sub claim (repo:jorandr@…/cloud-platform-lab@…:pull_request)
 # is what the github-actions-plan role trusts (ADR-003).
 on:
   pull_request:
@@ -18,12 +18,16 @@ concurrency:
   group: plan-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+env:
+  # Layers in apply order; add 20-render here when it exists
+  LAYERS: "00-bootstrap 10-platform"
+
 jobs:
   plan:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: terraform/00-bootstrap
+        working-directory: terraform
 
     steps:
       - uses: actions/checkout@v4
@@ -46,17 +50,22 @@ jobs:
       - name: Format
         run: terraform fmt -check -recursive
 
-      - name: Init
-        run: terraform init -input=false
-
-      - name: Validate
-        run: terraform validate -no-color
-
+      # One layer after another; a failing layer doesn't stop the others,
+      # but fails the job at the end.
       - name: Plan
         id: plan
         run: |
-          set -o pipefail
-          terraform plan -input=false -no-color -lock-timeout=60s | tee plan.txt
+          status=0
+          for layer in $LAYERS; do
+            out="plan-${layer}.txt"
+            { terraform -chdir="$layer" init -input=false -no-color \
+              && terraform -chdir="$layer" validate -no-color \
+              && terraform -chdir="$layer" plan -input=false -no-color -lock-timeout=60s; } > "$out" 2>&1 || status=1
+            echo "::group::${layer}"
+            cat "$out"
+            echo "::endgroup::"
+          done
+          exit $status
 
       - name: Comment plan on PR
         if: always() && steps.plan.outcome != 'skipped'
@@ -65,18 +74,24 @@ jobs:
           OUTCOME: ${{ steps.plan.outcome }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          summary=$(grep -E '^(Plan:|No changes\.)' plan.txt || echo "Plan failed, see the run logs")
           {
-            echo "### terraform plan · \`00-bootstrap\` · ${OUTCOME}"
+            echo "### terraform plan · ${OUTCOME}"
             echo
-            echo "**${summary}**"
-            echo
-            echo "<details><summary>Full plan</summary>"
-            echo
-            echo '```'
-            head -c 60000 plan.txt
-            echo '```'
-            echo "</details>"
+            echo "| Layer | Result |"
+            echo "| --- | --- |"
+            for layer in $LAYERS; do
+              summary=$(grep -hE '^(Plan:|No changes\.)' "plan-${layer}.txt" 2>/dev/null || echo "Failed, see the run logs")
+              echo "| \`${layer}\` | ${summary} |"
+            done
+            for layer in $LAYERS; do
+              echo
+              echo "<details><summary>Full plan · ${layer}</summary>"
+              echo
+              echo '```'
+              head -c 30000 "plan-${layer}.txt" 2>/dev/null
+              echo '```'
+              echo "</details>"
+            done
             echo
             echo "_Run with temporary OIDC credentials, no stored AWS keys._"
           } > comment.md

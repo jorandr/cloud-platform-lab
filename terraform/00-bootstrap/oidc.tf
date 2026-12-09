@@ -47,7 +47,12 @@ resource "aws_iam_role" "github_plan" {
   max_session_duration = 3600
 }
 
-# WHAT the role may do: just enough for `terraform plan` on this layer.
+locals {
+  # Buckets created by 10-platform (names fixed there: cloud-platform-lab-<name>-<account>)
+  platform_bucket_arns = [for b in ["uploads", "renders"] : "arn:aws:s3:::cloud-platform-lab-${b}-${var.lab_account_id}"]
+}
+
+# WHAT the role may do: just enough for `terraform plan` on the lab's layers.
 # Grows by hand as new layers arrive (no AWS-managed ReadOnlyAccess).
 data "aws_iam_policy_document" "github_plan" {
   statement {
@@ -70,6 +75,26 @@ data "aws_iam_policy_document" "github_plan" {
       aws_iam_openid_connect_provider.github.arn,
       aws_iam_role.github_plan.arn,
     ]
+  }
+
+  # 10-platform. EC2 Describe* calls don't support resource-level permissions,
+  # so "*" is the narrowest possible scope; they are read-only.
+  statement {
+    sid       = "ReadPlatformNetwork"
+    actions   = ["ec2:Describe*"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid       = "ReadPlatformEcr"
+    actions   = ["ecr:DescribeRepositories", "ecr:GetLifecyclePolicy", "ecr:GetRepositoryPolicy", "ecr:ListTagsForResource"]
+    resources = ["arn:aws:ecr:${var.region}:${var.lab_account_id}:repository/render"]
+  }
+
+  statement {
+    sid       = "ReadPlatformBucketConfig"
+    actions   = ["s3:GetBucket*", "s3:GetLifecycleConfiguration", "s3:GetEncryptionConfiguration", "s3:GetAccelerateConfiguration", "s3:GetReplicationConfiguration", "s3:ListBucket"]
+    resources = local.platform_bucket_arns
   }
 }
 
