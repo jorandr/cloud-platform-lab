@@ -1,6 +1,6 @@
 # ADR-004: Render image on ARM64, template in its own private repo
 
-**Status:** proposed (pending the first local render) · **Date:** 2026-12-07
+**Status:** accepted · **Date:** 2026-12-07 · **Validated:** 2026-12-09
 
 ## Context
 
@@ -20,4 +20,16 @@ Two questions: where the template's code lives, and which CPU architecture the i
 
 - Building the image needs both repos checked out. CI will need read access to the private template repo (a deploy key or a GitHub App token) when `image.yml` arrives.
 - No `--shm-size` locally, because Fargate does not support changing `/dev/shm`. The local test runs under the same constraint as the cloud.
-- To be confirmed by the first local render: Chrome headless shell and ffmpeg behave the same on Linux ARM64 as on macOS, and render time versus the Mac.
+- The image is 2.39 GB (Node, Chrome headless shell, ffmpeg, AWS CLI, node_modules). In ECR that is ~0.24 $/month and adds pull time to every Fargate start; slimming it (multi-stage build, pruning dev dependencies) is a candidate for a later week.
+
+## Validation (2026-12-09)
+
+First render inside the container, on the Mac (Docker with 10 CPUs, 8 GB, no `--shm-size`), reel `facturas` (26 s of video):
+
+| Measure | Result |
+| --- | --- |
+| Total time, `docker run` start to finish | **65 s** |
+| Output | 9.2 MB MP4 |
+| Audio mastering | -13.9 LUFS integrated, -2.5 dBFS peak (target -14 LUFS / -1.5 dBTP) |
+
+Chrome headless shell and ffmpeg work on Linux ARM64 without changes to the template. Fargate will have 4 vCPU instead of 10, so expect a longer render there; B4 measures it.
