@@ -96,6 +96,26 @@ data "aws_iam_policy_document" "github_plan" {
     actions   = ["s3:GetBucket*", "s3:GetLifecycleConfiguration", "s3:GetEncryptionConfiguration", "s3:GetAccelerateConfiguration", "s3:GetReplicationConfiguration", "s3:ListBucket"]
     resources = local.platform_bucket_arns
   }
+
+  # 20-render. ecs:DescribeTaskDefinition has no resource-level permissions,
+  # so the ECS reads go on "*"; they are read-only.
+  statement {
+    sid       = "ReadRenderEcs"
+    actions   = ["ecs:DescribeClusters", "ecs:DescribeTaskDefinition", "ecs:ListTagsForResource"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid       = "ReadRenderLogs"
+    actions   = ["logs:DescribeLogGroups", "logs:ListTagsForResource", "logs:ListTagsLogGroup"]
+    resources = ["arn:aws:logs:${var.region}:${var.lab_account_id}:log-group:*"]
+  }
+
+  statement {
+    sid       = "ReadRenderRoles"
+    actions   = ["iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies"]
+    resources = ["arn:aws:iam::${var.lab_account_id}:role/render-*"]
+  }
 }
 
 resource "aws_iam_role_policy" "github_plan" {

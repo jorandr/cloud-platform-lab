@@ -19,8 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Layers in apply order; add 20-render here when it exists
-  LAYERS: "00-bootstrap 10-platform"
+  # Layers in apply order
+  LAYERS: "00-bootstrap 10-platform 20-render"
 
 jobs:
   plan:
