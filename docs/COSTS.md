@@ -29,6 +29,23 @@ aws ce get-cost-and-usage --profile mgmt --region us-east-1 \
 
 Nothing in the lab runs by the hour yet: no compute, no load balancer, no NAT gateway, no public IPv4. Costs start in week 2, when Fargate renders arrive (expected ~0.35 €/month at 10 renders of ~10 min).
 
+## Week 2 · 7–13 Dec 2026
+
+| Resource | Layer | Why it costs what it costs | Estimate |
+| --- | --- | --- | --- |
+| VPC, subnets, internet gateway, route table, security groups, S3 gateway endpoint | 10-platform | All free | 0.00 $ |
+| uploads and renders buckets | 10-platform | Objects expire after 7 and 30 days | cents |
+| ECR image `render:4d6ac9cd9187` (616 MB compressed) | 10-platform | ~0.10 $/GB-month | ~0.06 $/month |
+| ECS cluster, task definition, IAM roles, log group | 20-render | Free until a task runs | 0.00 $ |
+| First Fargate render (4 vCPU, 8 GB, ARM64) | 20-render | Pending: measured with `make render` | — |
+
+### Render: Mac vs Fargate (to fill after `make render VIDEO=facturas`)
+
+| Where | CPU / memory | Wall time | Cost per render |
+| --- | --- | --- | --- |
+| Mac, Docker (B1) | 10 CPU / 8 GB | 65 s | 0 € |
+| Fargate ARM64 (B4) | 4 vCPU / 8 GB | — | — |
+
 ## Cost traps kept out on purpose
 
 - NAT gateway (~32 €/month): public subnets and tight security groups instead.
