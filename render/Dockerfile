@@ -4,8 +4,13 @@
 # The Remotion template lives in its own private repo and comes in as the
 # named build context "app"; this repo only holds how it is packaged and run.
 #
-#   docker build --platform linux/arm64 \
+#   docker build --platform linux/arm64 --provenance=false --sbom=false \
 #     --build-context app=<path to the template repo> -t render:local render/
+#
+# Or simply `make image`, which also pushes to ECR and checks the result.
+# --provenance=false matters: with attestations Docker pushes an index, and in
+# B3 the immutable ECR tag ended up on the 1.5 KB provenance manifest instead
+# of the image.
 #
 # Only code and small brand assets are copied: takes, voice-overs and renders
 # never enter the image (they come from and go to S3 on every run).
